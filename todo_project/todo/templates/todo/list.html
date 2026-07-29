@@ -1,0 +1,214 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Django Todo App</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+<div class="todo-container">
+
+    <h2>📝 My Todo List</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="input-group">
+
+            <input
+                type="text"
+                name="title"
+                placeholder="Enter task title..."
+                required
+                autofocus>
+
+            <button
+                type="submit"
+                name="add_task"
+                class="add-btn"
+                aria-label="Add Task">
+
+                +
+
+            </button>
+
+        </div>
+
+        <textarea
+            name="description"
+            placeholder="Task description (optional)"
+            rows="3"
+            style="
+                width:100%;
+                padding:12px;
+                border-radius:12px;
+                border:1px solid #ddd;
+                resize:none;
+                margin-bottom:25px;
+            "></textarea>
+
+    </form>
+
+    <div class="tasks">
+
+        {% for todo in todos %}
+
+        <div class="task {% if todo.completed %}completed{% endif %}">
+
+            <!-- DISPLAY MODE -->
+
+            <div
+                id="text-{{ todo.id }}"
+                class="task-text">
+
+                <strong>{{ todo.title }}</strong>
+
+                {% if todo.description %}
+                    <br>
+                    <small>{{ todo.description }}</small>
+                {% endif %}
+
+            </div>
+
+            <!-- EDIT FORM -->
+
+            <form
+                method="POST"
+                id="edit-{{ todo.id }}"
+                class="edit-form"
+                style="display:none;flex:1;gap:10px;">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="task_id"
+                    value="{{ todo.id }}">
+
+                <input
+                    type="text"
+                    name="new_title"
+                    value="{{ todo.title }}"
+                    class="edit-input"
+                    required>
+
+                <button
+                    type="submit"
+                    name="edit_task"
+                    class="btn btn-save"
+                    aria-label="Save Task">
+
+                    ✔
+
+                </button>
+
+            </form>
+
+            <!-- BUTTONS -->
+
+            <div class="btn-group">
+
+                <button
+                    type="button"
+                    class="btn btn-edit"
+                    aria-label="Edit Task"
+                    onclick="enableEdit({{ todo.id }})">
+
+                    ✏
+
+                </button>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="task_id"
+                        value="{{ todo.id }}">
+
+                    <button
+                        type="submit"
+                        name="delete_task"
+                        class="btn btn-delete"
+                        aria-label="Delete Task"
+                        onclick="return confirm('Delete this task?');">
+
+                        🗑
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty-state">
+
+            <h3>📋 No Tasks Yet</h3>
+
+            <p>Create your first task above.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="footer">
+
+        <span>
+
+            You have
+            <strong>{{ todos|length }}</strong>
+            task{{ todos|length|pluralize }}
+
+        </span>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                name="clear_all"
+                class="clear-btn"
+                onclick="return confirm('Delete all tasks?');">
+
+                Clear All
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+function enableEdit(id){
+
+    const text = document.getElementById(`text-${id}`);
+    const form = document.getElementById(`edit-${id}`);
+
+    text.style.display = "none";
+    form.style.display = "flex";
+
+}
+
+</script>
+
+</body>
+</html>
